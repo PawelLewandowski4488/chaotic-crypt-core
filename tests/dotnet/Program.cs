@@ -28,7 +28,7 @@ unsafe
 
 Console.WriteLine("\nSzyfrowanie...");
 
-double[] key = ImageCrypto.Encrypt(pixels, width, height);
+double[] key = ImageCrypto.Encrypt_2(pixels);
 
 Console.WriteLine("Szyfrowanie zakonczone sukcesem.");
 
@@ -41,7 +41,7 @@ Console.WriteLine($"  Srednia: {encryptedAnalysis.Mean:F2}");
 
 Console.WriteLine("\nOdszyfrowywanie...");
 
-ImageCrypto.Decrypt(pixels, width, height, key);
+ImageCrypto.Decrypt_2(pixels, key);
 
 Console.WriteLine("Odszyfrowywanie zakonczone sukcesem.");
 

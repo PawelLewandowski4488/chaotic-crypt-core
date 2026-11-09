@@ -2,7 +2,7 @@ using System;
 
 public static class ImageCrypto
 {
-    public static double[] Encrypt(
+    public static double[] Encrypt_1(
         byte[] pixels,
         uint width,
         uint height,
@@ -16,7 +16,7 @@ public static class ImageCrypto
             ? CryptoNative.CryptoPixelFormat.RGBA
             : CryptoNative.CryptoPixelFormat.RGB;
 
-        CryptoNative.CryptoStatus status = CryptoNative.Encrypt(
+        CryptoNative.CryptoStatus status = CryptoNative.Encrypt_1(
             pixels,
             new UIntPtr((ulong)pixels.Length),
             width,
@@ -30,7 +30,7 @@ public static class ImageCrypto
         return key;
     }
 
-    public static void Decrypt(
+    public static void Decrypt_1(
         byte[] pixels,
         uint width,
         uint height,
@@ -48,12 +48,56 @@ public static class ImageCrypto
             ? CryptoNative.CryptoPixelFormat.RGBA
             : CryptoNative.CryptoPixelFormat.RGB;
 
-        CryptoNative.CryptoStatus status = CryptoNative.Decrypt(
+        CryptoNative.CryptoStatus status = CryptoNative.Decrypt_1(
             pixels,
             new UIntPtr((ulong)pixels.Length),
             width,
             height,
             format,
+            key
+        );
+
+        CheckStatus(status);
+    }
+
+    public static double[] Encrypt_2(
+        byte[] pixels)
+    {
+        if(pixels == null)
+        {
+            throw new ArgumentNullException(nameof(pixels));
+        }
+
+        double[] key = new double[6];
+
+        CryptoNative.CryptoStatus status = CryptoNative.Encrypt_2(
+            pixels,
+            new UIntPtr((ulong)pixels.Length),
+            key
+        );
+
+        CheckStatus(status);
+
+        return key;
+    }
+
+    public static void Decrypt_2(
+        byte[] pixels,
+        double[] key)
+    {
+        if(pixels == null)
+        {
+            throw new ArgumentNullException(nameof(pixels));
+        }
+
+        if(key == null || key.Length != 6)
+        {
+            throw new ArgumentException("Key must contain exactly 6 doubles.");
+        }
+
+        CryptoNative.CryptoStatus status = CryptoNative.Decrypt_1(
+            pixels,
+            new UIntPtr((ulong)pixels.Length),
             key
         );
 

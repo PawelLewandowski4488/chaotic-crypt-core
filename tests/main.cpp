@@ -38,6 +38,9 @@ void print_analysis(const char* label, const ImageAnalysis& analysis)
 
 int main(int argc, char* argv[])
 {
+    std::cout << "Program started\n";
+    std::cout << "argc = " << argc << '\n';
+
     if(argc < 2)
     {
         std::cerr << "Usage: crypto_test <image.png>\n";
@@ -75,7 +78,7 @@ int main(int argc, char* argv[])
 
     double key[10];
 
-    CryptoStatus status = crypto_encrypt(
+    CryptoStatus status = crypto_encrypt_1(
         pixels.data(),
         pixels.size(),
         static_cast<uint32_t>(width),
@@ -101,7 +104,7 @@ int main(int argc, char* argv[])
         return 1;
     }
 
-    status = crypto_decrypt(
+    status = crypto_decrypt_1(
         pixels.data(),
         pixels.size(),
         static_cast<uint32_t>(width),
@@ -117,6 +120,50 @@ int main(int argc, char* argv[])
     }
 
     std::cout << "Decryption successful\n";
+
+
+
+
+    status = crypto_encrypt_2(
+        pixels.data(),
+        pixels.size(),
+        key
+        );
+
+    if(status != CRYPTO_SUCCESS)
+    {
+        std::cerr << "Encryption failed: " << status << '\n';
+        return 1;
+    }
+
+    std::cout << "Encryption successful\n";
+
+    encrypted_analysis = analyze_image(pixels.data(), pixels.size(), width, height, static_cast<PixelFormat>(channels));
+    print_analysis("Encrypted image", encrypted_analysis);
+
+    if(!stbi_write_png("encrypted.png", width, height, channels, pixels.data(), width * channels))
+    {
+        std::cerr << "Failed to save encrypted image\n";
+        return 1;
+    }
+
+    status = crypto_decrypt_2(
+        pixels.data(),
+        pixels.size(),
+        key
+        );
+
+    if(status != CRYPTO_SUCCESS)
+    {
+        std::cerr << "Decryption failed: " << status << '\n';
+        return 1;
+    }
+
+    std::cout << "Decryption successful\n";
+
+
+
+
 
     ImageAnalysis decrypted_analysis = analyze_image(pixels.data(), pixels.size(), width, height, static_cast<PixelFormat>(channels));
     print_analysis("Decrypted image", decrypted_analysis);

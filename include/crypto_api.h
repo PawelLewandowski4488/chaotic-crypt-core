@@ -36,7 +36,7 @@ typedef enum
     CRYPTO_RGBA = 4
 } CryptoPixelFormat;
 
-CRYPTO_API CryptoStatus crypto_encrypt(
+CRYPTO_API CryptoStatus crypto_encrypt_1(
     uint8_t* pixels,
     size_t size,
     uint32_t width,
@@ -45,12 +45,24 @@ CRYPTO_API CryptoStatus crypto_encrypt(
     double* key
     );
 
-CRYPTO_API CryptoStatus crypto_decrypt(
+CRYPTO_API CryptoStatus crypto_decrypt_1(
     uint8_t* pixels,
     size_t size,
     uint32_t width,
     uint32_t height,
     CryptoPixelFormat format,
+    const double* key
+    );
+
+CRYPTO_API CryptoStatus crypto_encrypt_2(
+    uint8_t* pixels,
+    size_t size,
+    double* key
+    );
+
+CRYPTO_API CryptoStatus crypto_decrypt_2(
+    uint8_t* pixels,
+    size_t size,
     const double* key
     );
 

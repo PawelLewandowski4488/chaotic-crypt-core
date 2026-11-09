@@ -47,3 +47,24 @@ bool check_for_no_equilibra(double a, double b, int K, double A, double B, doubl
 
     return true;
 }
+
+MapL::MapL(double x, double p) : x(x), p(p) {}
+
+double MapL::next()
+{
+    return x = 4.0 * p * x * (1.0 - x);
+}
+
+MapT::MapT(double x, double p) : x(x), p(p) {}
+
+double MapT::next()
+{
+    return x = 2.0 * p * std::min(x, 1.0 - x);
+}
+
+MapS::MapS(double x, double p) : x(x), p(p) {}
+
+double MapS::next()
+{
+    return x = p * std::sin(M_PI * x);
+}

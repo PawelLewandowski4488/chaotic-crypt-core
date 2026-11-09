@@ -31,14 +31,14 @@ bool valid_image(uint8_t* pixels, size_t size, uint32_t width, uint32_t height, 
 }
 }
 
-CryptoStatus crypto_encrypt(uint8_t* pixels, size_t size, uint32_t width, uint32_t height, CryptoPixelFormat format, double* key)
+CryptoStatus crypto_encrypt_1(uint8_t* pixels, size_t size, uint32_t width, uint32_t height, CryptoPixelFormat format, double* key)
 {
     if(key == nullptr || !valid_image(pixels, size, width, height, format))
         return CRYPTO_INVALID_ARGUMENT;
 
     try
     {
-        std::array<double, 10> result = encrypt(pixels, size, width, height, static_cast<PixelFormat>(format));
+        std::array<double, 10> result = encrypt_1(pixels, size, width, height, static_cast<PixelFormat>(format));
 
         std::copy(result.begin(), result.end(), key);
 
@@ -54,7 +54,7 @@ CryptoStatus crypto_encrypt(uint8_t* pixels, size_t size, uint32_t width, uint32
     }
 }
 
-CryptoStatus crypto_decrypt(uint8_t* pixels, size_t size, uint32_t width, uint32_t height, CryptoPixelFormat format, const double* key)
+CryptoStatus crypto_decrypt_1(uint8_t* pixels, size_t size, uint32_t width, uint32_t height, CryptoPixelFormat format, const double* key)
 {
     if(key == nullptr || !valid_image(pixels, size, width, height, format))
         return CRYPTO_INVALID_ARGUMENT;
@@ -65,7 +65,54 @@ CryptoStatus crypto_decrypt(uint8_t* pixels, size_t size, uint32_t width, uint32
 
         std::copy(key, key + 10, inputKey.begin());
 
-        decrypt(pixels, size, width, height, static_cast<PixelFormat>(format), inputKey);
+        decrypt_1(pixels, size, width, height, static_cast<PixelFormat>(format), inputKey);
+
+        return CRYPTO_SUCCESS;
+    }
+    catch(const std::bad_alloc&)
+    {
+        return CRYPTO_OUT_OF_MEMORY;
+    }
+    catch(...)
+    {
+        return CRYPTO_INTERNAL_ERROR;
+    }
+}
+
+CryptoStatus crypto_encrypt_2(uint8_t* pixels, size_t size, double* key)
+{
+    if(key == nullptr || size == 0)
+        return CRYPTO_INVALID_ARGUMENT;
+
+    try
+    {
+        std::array<double, 6> result = encrypt_2(pixels, size);
+
+        std::copy(result.begin(), result.end(), key);
+
+        return CRYPTO_SUCCESS;
+    }
+    catch(const std::bad_alloc&)
+    {
+        return CRYPTO_OUT_OF_MEMORY;
+    }
+    catch(...)
+    {
+        return CRYPTO_INTERNAL_ERROR;
+    }
+}
+
+CryptoStatus crypto_decrypt_2(uint8_t* pixels, size_t size, const double* key)
+{
+    if(key == nullptr || size == 0)
+        return CRYPTO_INVALID_ARGUMENT;
+    try
+    {
+        std::array<double, 6> inputKey;
+
+        std::copy(key, key + 6, inputKey.begin());
+
+        decrypt_2(pixels, size, inputKey);
 
         return CRYPTO_SUCCESS;
     }

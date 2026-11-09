@@ -50,7 +50,7 @@ std::array<double, 8> generatekey()
 }
 }
 
-std::array<double, 10> encrypt(uint8_t* pixels, size_t size, uint32_t width, uint32_t height, PixelFormat format)
+std::array<double, 10> encrypt_1(uint8_t* pixels, size_t size, uint32_t width, uint32_t height, PixelFormat format)
 {
     const auto channels = static_cast<uint8_t>(format);
     if (pixels == nullptr || width == 0 || height == 0 || (channels != 3 && channels != 4) || uint64_t(width) * height * channels != size)
@@ -70,9 +70,6 @@ std::array<double, 10> encrypt(uint8_t* pixels, size_t size, uint32_t width, uin
 
     std::array<double, 10> key = {};
 
-    key[0] = static_cast<double>(h1+h2+h5)/1e16;
-    key[5] = static_cast<double>(h3+h4+h5)/1e16;
-
     std::random_device rd;
 
     for (double& x : key) {
@@ -80,6 +77,9 @@ std::array<double, 10> encrypt(uint8_t* pixels, size_t size, uint32_t width, uin
 
         x = double(r >> 11) / 9007199254740992.0;
     }
+
+    key[0] = static_cast<double>(h1+h2+h5)/1e16;
+    key[5] = static_cast<double>(h3+h4+h5)/1e16;
 
     Map mapx(key[0], key[1], key[2], 1, key[3], key[4], 1, 1);
     Map mapy(key[5], key[6], key[7], 1, key[8], key[9], 1, 1);
@@ -239,7 +239,7 @@ std::array<double, 10> encrypt(uint8_t* pixels, size_t size, uint32_t width, uin
     return key;
 }
 
-void decrypt(uint8_t* pixels, size_t size, uint32_t width, uint32_t height, PixelFormat format, std::array<double, 10> key)
+void decrypt_1(uint8_t* pixels, size_t size, uint32_t width, uint32_t height, PixelFormat format, std::array<double, 10> key)
 {
     const auto channels = static_cast<uint8_t>(format);
     if (pixels == nullptr || width == 0 || height == 0 || (channels != 3 && channels != 4) || uint64_t(width) * height * channels != size)
@@ -535,5 +535,119 @@ void decrypt(uint8_t* pixels, size_t size, uint32_t width, uint32_t height, Pixe
 
             pixels[i * N + j] = pixel_val;
         }
+    }
+}
+
+
+std::array<double, 6> encrypt_2(uint8_t* pixels, size_t size)
+{
+    if (pixels == nullptr || size == 0)
+    {
+        throw std::invalid_argument("Invalid image");
+    }
+
+    uint8_t H[32];
+    sha256(pixels, size, H);
+
+    uint64_t h1 = extract_nibbles(H, 0, 8);
+    uint64_t h2 = extract_nibbles(H, 8, 16);
+    uint64_t h3 = extract_nibbles(H, 16, 24);
+
+    std::array<double, 6> key = {};
+
+    std::random_device rd;
+
+    for (int i = 0; i < 6; i++)
+    {
+        uint64_t r = (uint64_t(rd()) << 32) ^ rd();
+        key[i] = double(r >> 11) / 9007199254740992.0;
+    }
+
+    key[0] = double(h1 >> 11) / 9007199254740992.0;
+    key[2] = double(h2 >> 11) / 9007199254740992.0;
+    key[4] = double(h3 >> 11) / 9007199254740992.0;
+
+    key[1] = 0.8925 + key[1] * (1.0 - 0.8925);
+    key[3] = 0.500000000000001 + key[3] * (1.0 - 0.500000000000001);
+    key[5] = 0.8656 + key[5] * (1.0 - 0.8656);
+
+    MapL mapl(key[0], key[1]);
+    MapT mapt(key[2], key[3]);
+    MapS maps(key[4], key[5]);
+
+    for (int i = 0; i < 100; i++)
+    {
+        mapl.next();
+        mapt.next();
+        maps.next();
+    }
+
+    double x1 = mapl.x;
+    double x2 = mapt.x;
+    double x3 = maps.x;
+
+    mapl.x = (x2 + x3) / 2.0;
+    mapt.x = (x1 + x3) / 2.0;
+    maps.x = (x1 + x2) / 2.0;
+
+    for (size_t i = 0; i < size; i++)
+    {
+        uint8_t mask = 0;
+
+        for (int j = 0; j < 8; j++)
+        {
+            double x = mapl.next() + mapt.next() + maps.next();
+
+            uint8_t bit = static_cast<uint64_t>(std::floor(x * 1e10)) % 2;
+
+            mask = (mask << 1) | bit;
+        }
+
+        pixels[i] ^= mask;
+    }
+
+    return key;
+}
+
+void decrypt_2(uint8_t* pixels, size_t size, std::array<double, 6> key)
+{
+    if (pixels == nullptr || size == 0)
+    {
+        throw std::invalid_argument("Invalid image");
+    }
+
+    MapL mapl(key[0], key[1]);
+    MapT mapt(key[2], key[3]);
+    MapS maps(key[4], key[5]);
+
+    for (int i = 0; i < 100; i++)
+    {
+        mapl.next();
+        mapt.next();
+        maps.next();
+    }
+
+    double x1 = mapl.x;
+    double x2 = mapt.x;
+    double x3 = maps.x;
+
+    mapl.x = (x2 + x3) / 2.0;
+    mapt.x = (x1 + x3) / 2.0;
+    maps.x = (x1 + x2) / 2.0;
+
+    for (size_t i = 0; i < size; i++)
+    {
+        uint8_t mask = 0;
+
+        for (int j = 0; j < 8; j++)
+        {
+            double x = mapl.next() + mapt.next() + maps.next();
+
+            uint8_t bit = static_cast<uint64_t>(std::floor(x * 1e10)) % 2;
+
+            mask = (mask << 1) | bit;
+        }
+
+        pixels[i] ^= mask;
     }
 }

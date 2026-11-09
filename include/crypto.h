@@ -10,8 +10,10 @@ enum class PixelFormat : uint8_t {
     RGBA = 4
 };
 
-std::array<double, 10> encrypt(uint8_t* pixels, size_t size, uint32_t width, uint32_t height, PixelFormat format);
+std::array<double, 10> encrypt_1(uint8_t* pixels, size_t size, uint32_t width, uint32_t height, PixelFormat format);
+void decrypt_1(uint8_t* pixels, size_t size, uint32_t width, uint32_t height, PixelFormat format, std::array<double, 10> key);
 
-void decrypt(uint8_t* pixels, size_t size, uint32_t width, uint32_t height, PixelFormat format, std::array<double, 10> key);
+std::array<double, 6> encrypt_2(uint8_t* pixels, size_t size);
+void decrypt_2(uint8_t* pixels, size_t size, std::array<double, 6> key);
 
 #endif
