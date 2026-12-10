@@ -68,7 +68,7 @@ public static class ImageCrypto
             throw new ArgumentNullException(nameof(pixels));
         }
 
-        double[] key = new double[6];
+        double[] key = new double[10];
 
         CryptoNative.CryptoStatus status = CryptoNative.Encrypt_2(
             pixels,
@@ -90,9 +90,53 @@ public static class ImageCrypto
             throw new ArgumentNullException(nameof(pixels));
         }
 
-        if(key == null || key.Length != 6)
+        if(key == null || key.Length != 10)
         {
-            throw new ArgumentException("Key must contain exactly 6 doubles.");
+            throw new ArgumentException("Key must contain exactly 10 doubles.");
+        }
+
+        CryptoNative.CryptoStatus status = CryptoNative.Decrypt_1(
+            pixels,
+            new UIntPtr((ulong)pixels.Length),
+            key
+        );
+
+        CheckStatus(status);
+    }
+
+    public static double[] Encrypt_3(
+        byte[] pixels)
+    {
+        if(pixels == null)
+        {
+            throw new ArgumentNullException(nameof(pixels));
+        }
+
+        double[] key = new double[7];
+
+        CryptoNative.CryptoStatus status = CryptoNative.Encrypt_2(
+            pixels,
+            new UIntPtr((ulong)pixels.Length),
+            key
+        );
+
+        CheckStatus(status);
+
+        return key;
+    }
+
+    public static void Decrypt_3(
+        byte[] pixels,
+        double[] key)
+    {
+        if(pixels == null)
+        {
+            throw new ArgumentNullException(nameof(pixels));
+        }
+
+        if(key == null || key.Length != 7)
+        {
+            throw new ArgumentException("Key must contain exactly 7 doubles.");
         }
 
         CryptoNative.CryptoStatus status = CryptoNative.Decrypt_1(

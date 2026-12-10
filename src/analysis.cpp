@@ -93,7 +93,6 @@ ImageAnalysis analyze_image(const uint8_t* pixels, size_t size, uint32_t width, 
     result.mean = static_cast<double>(mean);
     result.standard_deviation = static_cast<double>(std::sqrt(variance));
 
-    // Korelacje poziome, pionowe i diagonalne.
     long double correlation_sum = 0.0L;
     uint64_t correlation_count = 0;
 
@@ -176,9 +175,7 @@ ImageAnalysis analyze_image(const uint8_t* pixels, size_t size, uint32_t width, 
 
             if (count > 0)
             {
-                correlation_sum += std::abs(calculate_correlation(
-                    sx, sy, sx2, sy2, sxy, count
-                    ));
+                correlation_sum += std::abs(calculate_correlation(sx, sy, sx2, sy2, sxy, count));
                 ++correlation_count;
             }
         }

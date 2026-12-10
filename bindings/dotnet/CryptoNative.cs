@@ -66,6 +66,20 @@ public static class CryptoNative
         [In] double[] key
     );
 
+    [DllImport(LibraryName, EntryPoint = "crypto_encrypt_3", CallingConvention = CallingConvention.Cdecl)]
+    internal static extern CryptoStatus Encrypt_2(
+        byte[] pixels,
+        UIntPtr size,
+        [Out] double[] key
+    );
+
+    [DllImport(LibraryName, EntryPoint = "crypto_decrypt_3", CallingConvention = CallingConvention.Cdecl)]
+    internal static extern CryptoStatus Decrypt_1(
+        byte[] pixels,
+        UIntPtr size,
+        [In] double[] key
+    );
+
     [DllImport(LibraryName, EntryPoint = "crypto_analyze", CallingConvention = CallingConvention.Cdecl)]
     internal static extern CryptoStatus Analyze(
         byte[] pixels,

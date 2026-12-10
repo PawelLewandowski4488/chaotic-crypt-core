@@ -11,6 +11,7 @@ add_library(imagecrypto SHARED
     src/map.cpp
     src/sha256.cpp
     src/analysis.cpp
+    src/haar_cipher.cpp
 )
 
 target_include_directories(imagecrypto PRIVATE

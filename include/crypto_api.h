@@ -66,6 +66,18 @@ CRYPTO_API CryptoStatus crypto_decrypt_2(
     const double* key
     );
 
+CRYPTO_API CryptoStatus crypto_encrypt_3(
+    uint8_t* pixels,
+    size_t size,
+    double* key
+    );
+
+CRYPTO_API CryptoStatus crypto_decrypt_3(
+    uint8_t* pixels,
+    size_t size,
+    const double* key
+    );
+
 CRYPTO_API CryptoStatus crypto_analyze(
     const uint8_t* pixels,
     size_t size,
